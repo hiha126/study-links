@@ -43,6 +43,7 @@
         <option value="programming">编程 / Lập trình</option>
       </select>
     </label>
+    <button id="clear" type="button">清空筛选 / Xóa bộ lọc</button>
   </form>
   <p id="status" role="status"></p>
   <ul id="list"></ul>
@@ -104,6 +105,12 @@
   q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 250); });
   category.addEventListener("change", load);
   form.addEventListener("submit", (e) => { e.preventDefault(); load(); });
+  document.getElementById("clear").addEventListener("click", () => {
+    q.value = "";
+    category.value = "";
+    load();
+    q.focus();
+  });
   load();
 </script>
 </body>
