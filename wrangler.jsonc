@@ -3,5 +3,11 @@
   "name": "study-links",
   "main": "src/index.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "APP_VERSION": "2.1.0" },
+  // 数据库 / Cơ sở dữ liệu: SQLite trong Durable Object
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "exports": { "Store": { "type": "durable-object", "storage": "sqlite" } }
 }

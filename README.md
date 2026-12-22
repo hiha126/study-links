@@ -1,59 +1,76 @@
-# study-links · 学习资源导航站 / Danh mục tài liệu học tập
+# study-links · 企业内部知识库 / Kho kiến thức nội bộ
 
-- 网站 / Website: https://study-links.hiha126.workers.dev
-- 后端 / API: `src/index.js`
-- 页面 / Giao diện: `public/index.html`
+- 线上入口 / Website: https://study-links.hiha126.workers.dev
+- 只用虚拟数据演示 / Chỉ dùng dữ liệu giả
+- 代码由 Claude 编写 / Mã do Claude viết
 
-## 环境版本 / Phiên bản công cụ
+## 角色 / Vai trò
 
-| 工具 / Công cụ | 部署电脑 / Máy triển khai (Windows) | Claude 测试环境 / Môi trường thử của Claude (Linux) |
-|---|---|---|
-| Node.js | 26.15.1 | 22.23.5 |
-| npm | 11.21.3 | 10.9.9 |
-| Wrangler | 4.176.0 | 4.176.0 |
-| Git | GitHub 网页提交 / commit trên web GitHub | 2.43.0 |
+| 角色 / Vai trò | 可以做 / Được làm |
+|---|---|
+| 管理员 / Quản trị viên | 管理部门、成员、分类；批准、驳回、下架、恢复；看历史、统计，导出 CSV / Quản lý phòng ban, thành viên, danh mục; duyệt, từ chối, gỡ, khôi phục; xem lịch sử, thống kê, xuất CSV |
+| 编辑 / Biên tập viên | 创建、修改、删除自己的草稿并送审，不能发布 / Tạo, sửa, xóa bản nháp của mình và gửi duyệt, không tự phát hành |
+| 员工 / Nhân viên | 阅读全员或本部门已发布资料，收藏 / Đọc tài liệu đã phát hành cho toàn công ty hoặc phòng mình, lưu yêu thích |
 
-## 安装和运行 / Cài đặt và chạy
+未登录者看不到任何资料。第一阶段的 8 条资源改为登录后全员可见。
+Khách chưa đăng nhập không xem được tài liệu nào. 8 tài liệu giai đoạn 1 nay cần đăng nhập để xem.
+
+## 方案 / Giải pháp
+
+- Cloudflare Worker + Durable Object（内置 SQLite 数据库 / cơ sở dữ liệu SQLite có sẵn）。重新部署不会清空数据 / Triển khai lại không xóa dữ liệu.
+- 原生 HTML/CSS/JS，没有前端框架 / HTML/CSS/JS thuần.
+- 权限全部在服务器判断；没有权限的资料一律返回 404 / Mọi quyền đều kiểm tra ở máy chủ; tài liệu không có quyền luôn trả về 404.
+- 密码只存加盐哈希（PBKDF2，10 万次）；连续输错会暂时锁定 / Mật khẩu chỉ lưu dạng băm có muối; nhập sai nhiều lần sẽ tạm khóa.
+
+| 文件 / Tệp | 作用 / Vai trò |
+|---|---|
+| `src/store.js` | 数据表、权限、审批、版本、统计 / Bảng dữ liệu, quyền, xét duyệt, phiên bản, thống kê |
+| `src/seed.js` | 两个部门、三个分类、原 8 条资源 / Hai phòng, ba danh mục, 8 tài liệu cũ |
+| `public/` | 页面 / Giao diện |
+| `scripts/acceptance.mjs` | 验收标准检查 / Kiểm tra tiêu chí nghiệm thu |
+
+## 规则 / Quy tắc
+
+- 送审后的版本不再改动；修改会另建新版本，旧版一直保留 / Bản đã gửi không sửa được; mỗi lần sửa tạo phiên bản mới, bản cũ luôn được giữ.
+- 修订待审期间员工看旧版，批准后替换 / Trong lúc chờ duyệt nhân viên thấy bản cũ, duyệt xong mới thay.
+- 每次打开详情计一次，刷新也算；列表不计。独立读者按所选日期范围去重 / Mỗi lần mở chi tiết (kể cả tải lại) tính một lượt; danh sách không tính. Người đọc được tính duy nhất trong khoảng ngày đã chọn.
+- 管理员和编辑打开详情也计入 / Quản trị viên và biên tập viên mở chi tiết cũng được tính.
+- 日期按越南时间；部门按阅读当时所在部门 / Ngày theo giờ Việt Nam; phòng ban tính tại thời điểm đọc.
+
+## 安装、运行、测试 / Cài đặt, chạy, kiểm thử
+
+需要 Node.js 22 或更高 / Cần Node.js 22 trở lên.
 
 ```
-git clone https://github.com/hiha126/study-links.git
-cd study-links
 npm install
 npm test
-npx wrangler dev
 ```
+
+`npm test` 会启动本地服务，检查 4 条验收标准和越权、并发状态、密码、CSV 等边界情况。
+`npm test` tự chạy máy chủ cục bộ, kiểm tra 4 tiêu chí nghiệm thu và các trường hợp biên.
 
 ## 部署 / Triển khai
 
 ```
+node scripts/accounts.mjs private
 npx wrangler login
-npx wrangler deploy
+npx wrangler deploy --secrets-file private/secrets.json
 ```
 
-## API
+`private/` 里有演示账号密码，已被 Git 忽略，不要公开。之后更新只需 `npx wrangler deploy`。
+Thư mục `private/` chứa mật khẩu demo, đã được Git bỏ qua, không công khai. Các lần cập nhật sau chỉ cần `npx wrangler deploy`.
 
-`GET /api/resources?q=git&category=tools`
+线上验收 / Kiểm tra trên trang thật:
 
-- `q`：关键词，搜名称和简介，不分大小写，可不填 / từ khóa, tìm trong tên và mô tả, có thể bỏ trống
-- `category`：`tools`、`web`、`programming`，可不填 / có thể bỏ trống
-- 两个都填时必须同时符合 / Nếu có cả hai thì phải khớp cả hai
+```
+node scripts/acceptance.mjs before https://study-links.hiha126.workers.dev private
+npx wrangler deploy
+node scripts/acceptance.mjs after https://study-links.hiha126.workers.dev private
+```
 
-## 如何验证 Claude 的建议 / Cách kiểm chứng gợi ý của Claude
+第二步部署前请先改 `wrangler.jsonc` 里的 `APP_VERSION` / Trước bước 2, đổi `APP_VERSION` trong `wrangler.jsonc`.
 
-代码由 Claude 编写。不直接相信它，用自动测试和线上实测核对。
-Mã do Claude viết. Không tin ngay mà đối chiếu bằng kiểm thử tự động và thử trên trang thật.
+## 私下验收 / Nghiệm thu riêng
 
-Claude 测试结果 / Kết quả Claude thử (21/12/2026):
-
-| 检查 / Kiểm tra | 结果 / Kết quả |
-|---|---|
-| `npm test` | 7/7 |
-| 不填条件 / Không lọc | 8 条 / 8 tài liệu |
-| `git` + `tools` | 2 条 / 2 tài liệu |
-| `git` + `web` | 没有结果 / Không có kết quả |
-| `zzzz` + `tools` | 没有结果 / Không có kết quả |
-| 网络请求 / Yêu cầu mạng | `/api/resources` 返回 / trả về 200 |
-| v2 清空筛选 / Xóa bộ lọc | 恢复 8 条 / Hiện lại 8 tài liệu |
-
-复测方法 / Cách tự thử lại：用无痕窗口打开网站，按 F12 → Network，重复上表各项，并点开每个链接。
-Mở trang bằng cửa sổ ẩn danh, bấm F12 → Network, làm lại từng mục trong bảng và mở từng liên kết.
+演示账号 / Tài khoản demo: `admin`、`editor.a`、`staff.a`、`staff.b`。密码由提交人私下发送，不写在仓库或评论里。验收后请在页面修改密码或停用账号。
+Mật khẩu do người nộp gửi riêng, không ghi trong kho mã hay bình luận. Nghiệm thu xong hãy đổi mật khẩu hoặc khóa tài khoản.

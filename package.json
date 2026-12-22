@@ -1,12 +1,12 @@
 {
   "name": "study-links",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test test/api.test.mjs"
+    "test": "node --test test/run.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.176.0"

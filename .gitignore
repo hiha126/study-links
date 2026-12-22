@@ -3,3 +3,8 @@ node_modules/
 .dev.vars*
 .env*
 *.log
+# 账号密码 / Tài khoản, mật khẩu
+private/
+secrets*.json
+accounts.json
+TAI-KHOAN*

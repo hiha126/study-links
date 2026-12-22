@@ -3,115 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学习资源导航站 / Danh mục tài liệu học tập</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f4f6f5; color: #1c2b27; font: 16px/1.55 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
-  main { max-width: 900px; margin: 0 auto; padding: 40px 16px; }
-  h1 { margin: 0; font-size: 30px; line-height: 1.25; }
-  .sub { margin: 4px 0 24px; color: #53645f; }
-  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-  label { display: grid; gap: 4px; font-size: 14px; color: #53645f; }
-  label.grow { flex: 1 1 260px; }
-  input, select, button { height: 44px; padding: 0 12px; border: 1px solid #a9b8b3; border-radius: 6px; background: #fff; color: #1c2b27; font: inherit; }
-  input { width: 100%; }
-  button { cursor: pointer; }
-  button:hover { background: #e6edea; }
-  :focus-visible { outline: 3px solid #0b6b53; outline-offset: 2px; }
-  #status { margin: 20px 0 12px; color: #53645f; }
-  #status.error { padding: 12px; border-radius: 6px; background: #fdeaea; color: #9b1c1c; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); }
-  li { padding: 16px; border: 1px solid #d5dedb; border-radius: 8px; background: #fff; }
-  li a { font-size: 18px; font-weight: 600; color: #0b6b53; }
-  li p { margin: 6px 0 10px; }
-  .tag { font-size: 13px; padding: 2px 8px; border-radius: 4px; background: #e0ece8; color: #164d3f; }
-</style>
+<title>企业内部知识库 / Kho kiến thức nội bộ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main>
-  <h1>学习资源导航站</h1>
-  <p class="sub">Danh mục tài liệu học tập có tìm kiếm</p>
-  <form id="filters">
-    <label class="grow">关键词 / Từ khóa
-      <input id="q" type="search" placeholder="git" autocomplete="off">
-    </label>
-    <label>分类 / Nhóm
-      <select id="category">
-        <option value="">全部 / Tất cả</option>
-        <option value="tools">工具 / Công cụ</option>
-        <option value="web">网页 / Web</option>
-        <option value="programming">编程 / Lập trình</option>
-      </select>
-    </label>
-    <button id="clear" type="button">清空筛选 / Xóa bộ lọc</button>
-  </form>
-  <p id="status" role="status"></p>
-  <ul id="list"></ul>
-</main>
-<script>
-  const form = document.getElementById("filters");
-  const q = document.getElementById("q");
-  const category = document.getElementById("category");
-  const statusBox = document.getElementById("status");
-  const list = document.getElementById("list");
-  const labels = Object.fromEntries([...category.options].map((o) => [o.value, o.text]));
-  let timer;
-  let latest = 0;
-
-  function setStatus(text, isError = false) {
-    statusBox.textContent = text;
-    statusBox.classList.toggle("error", isError);
-  }
-
-  function card(r) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = r.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = r.name;
-    const p = document.createElement("p");
-    p.textContent = r.description;
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = labels[r.category] ?? r.category;
-    li.append(a, p, tag);
-    return li;
-  }
-
-  async function load() {
-    clearTimeout(timer);
-    const id = ++latest; // 只显示最后一次请求的结果 / Chỉ hiển thị kết quả mới nhất
-    const params = new URLSearchParams();
-    if (q.value.trim()) params.set("q", q.value.trim());
-    if (category.value) params.set("category", category.value);
-    setStatus("加载中… / Đang tải…");
-    try {
-      const res = await fetch("/api/resources" + (params.size ? "?" + params : ""));
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      if (id !== latest) return;
-      list.replaceChildren(...data.items.map(card));
-      setStatus(data.count
-        ? `共 ${data.count} 条 / ${data.count} tài liệu`
-        : "没有找到结果 / Không có kết quả");
-    } catch (err) {
-      if (id !== latest) return;
-      list.replaceChildren();
-      setStatus(`加载失败，请稍后重试 / Tải thất bại, vui lòng thử lại (${err.message})`, true);
-    }
-  }
-
-  q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 250); });
-  category.addEventListener("change", load);
-  form.addEventListener("submit", (e) => { e.preventDefault(); load(); });
-  document.getElementById("clear").addEventListener("click", () => {
-    q.value = "";
-    category.value = "";
-    load();
-    q.focus();
-  });
-  load();
-</script>
+<header id="top"></header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<noscript>请启用 JavaScript / Hãy bật JavaScript</noscript>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
